@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Outfit:wght@300;400;600&family=Great+Vibes&family=Dancing+Script:wght@600&family=Playfair+Display:ital,wght@1,600&family=Pacifico&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0720; --glass:rgba(255,255,255,.07); --edge:rgba(255,255,255,.16); --txt:#f4f0ff; --dim:#b3a8d6; --pink:#ff4f9a; --gold:#ffc861; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--txt); font-family:"Outfit",system-ui,sans-serif; font-weight:400; overflow-x:hidden; }
+  #stars { position:fixed; inset:0; z-index:0; }
+  .blob { position:fixed; width:55vmax; height:55vmax; border-radius:50%; filter:blur(90px); opacity:.45; z-index:0; animation:drift 22s ease-in-out infinite alternate; }
+  .b1 { background:#6a3df0; top:-20vmax; left:-15vmax; }
+  .b2 { background:#ff3d8b; bottom:-25vmax; right:-15vmax; animation-delay:-8s; }
+  .b3 { background:#12c8b8; top:30vh; left:35vw; width:35vmax; height:35vmax; opacity:.25; animation-delay:-14s; }
+  @keyframes drift { to { transform:translate(6vmax,4vmax) scale(1.15); } }
+  header, main { position:relative; z-index:1; }
+  header { text-align:center; padding:44px 16px 8px; }
+  h1 { margin:0; font-family:"Syne",sans-serif; font-weight:800; font-size:clamp(2.6rem,7vw,4.6rem); letter-spacing:-.03em; line-height:1;
+       background:linear-gradient(100deg,#fff 0%,var(--gold) 25%,var(--pink) 50%,var(--gold) 75%,#fff 100%); background-size:200% auto; animation:shine 7s linear infinite; -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:var(--dim); font-weight:300; font-size:1.1rem; margin:12px 0 0; }
+  main { max-width:1100px; margin:0 auto; padding:26px 16px 60px; display:grid; grid-template-columns:1.05fr 1fr; gap:26px; }
+  @media (max-width:860px){ main { grid-template-columns:1fr; } }
+  .panel { background:var(--glass); border:1px solid var(--edge); border-radius:28px; padding:26px; backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); box-shadow:0 30px 60px rgba(0,0,0,.35); }
+  h2 { font-family:"Syne",sans-serif; font-weight:600; font-size:1rem; margin:24px 0 10px; display:flex; align-items:center; gap:10px; }
+  h2:first-child { margin-top:0; }
+  h2 i { font-style:normal; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:.8rem; background:linear-gradient(135deg,var(--pink),var(--gold)); color:#1a0b2e; font-weight:800; }
+  .row { display:flex; gap:8px; }
+  input, textarea { width:100%; font:inherit; color:var(--txt); background:rgba(0,0,0,.28); border:1px solid var(--edge); border-radius:14px; padding:12px 14px; transition:border .2s, box-shadow .2s; }
+  input::placeholder, textarea::placeholder { color:#8a7fb0; }
+  input:focus, textarea:focus { outline:0; border-color:var(--gold); box-shadow:0 0 0 4px rgba(255,200,97,.18); }
+  textarea { resize:vertical; min-height:92px; }
+  button { font:inherit; font-weight:600; color:var(--txt); cursor:pointer; border:1px solid var(--edge); background:var(--glass); border-radius:14px; padding:10px 16px; transition:transform .15s, background .2s, box-shadow .2s; }
+  button:hover { transform:translateY(-2px); background:rgba(255,255,255,.13); }
+  button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .primary { background:linear-gradient(120deg,var(--pink),#ff8a4c); border:0; color:#fff; box-shadow:0 8px 22px rgba(255,79,154,.4); }
+  .primary:hover { background:linear-gradient(120deg,var(--pink),#ff8a4c); box-shadow:0 12px 28px rgba(255,79,154,.55); }
+  .wrapx { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { display:inline-flex; align-items:center; gap:4px; padding:7px 8px 7px 14px; border-radius:99px; border:1px solid var(--edge); background:var(--glass); cursor:pointer; font-weight:600; transition:.2s; }
+  .chip:hover { transform:translateY(-2px); }
+  .chip .x { border:0; background:none; padding:0 6px; color:var(--dim); font-size:1.1rem; line-height:1; }
+  .sel { background:linear-gradient(120deg,rgba(255,79,154,.8),rgba(255,138,76,.8)) !important; border-color:transparent !important; box-shadow:0 6px 18px rgba(255,79,154,.35); }
+  .emo { font-size:1.45rem; padding:6px 12px; }
+  .sw { width:40px; height:40px; padding:0; border-radius:50%; border:2px solid rgba(255,255,255,.5); }
+  .sw.sel { outline:3px solid #fff; outline-offset:3px; }
+  .hint { color:var(--dim); font-size:.92rem; margin:10px 0 0; font-weight:300; }
+
+  .stage { position:sticky; top:16px; align-self:start; min-height:470px; display:grid; place-items:center; text-align:center; perspective:1000px; }
+  #giftWrap { width:100%; }
+  .gift { background:none; border:0; box-shadow:none; padding:30px 0; width:100%; color:var(--txt); }
+  .gift:hover { background:none; transform:none; }
+  .gbox { position:relative; width:230px; height:230px; margin:0 auto; animation:float 3.2s ease-in-out infinite; }
+  .gift:hover .gbox { animation-duration:1.2s; }
+  @keyframes float { 50% { transform:translateY(-14px) rotate(1.5deg); } }
+  .gbody { position:absolute; bottom:0; left:10px; right:10px; height:150px; border-radius:6px 6px 16px 16px; box-shadow:inset 0 -20px 30px rgba(0,0,0,.25), 0 24px 40px rgba(0,0,0,.45); }
+  .glid { position:absolute; top:34px; left:0; right:0; height:56px; border-radius:12px; box-shadow:inset 0 -8px 14px rgba(0,0,0,.2), 0 10px 18px rgba(0,0,0,.3); transition:transform .7s cubic-bezier(.3,1.6,.5,1), opacity .6s; }
+  .gbody::before, .glid::before { content:""; position:absolute; left:50%; top:0; bottom:0; width:38px; transform:translateX(-50%); background:linear-gradient(90deg,var(--r1,#e0a63a),var(--r2,#ffe08a),var(--r1,#e0a63a)); }
+  .glid span { position:absolute; left:50%; top:-40px; transform:translateX(-50%); font-size:3.4rem; filter:drop-shadow(0 6px 6px rgba(0,0,0,.4)); }
+  .gbox.open { animation:none; }
+  .gbox.open .glid { transform:translateY(-170px) rotate(-24deg); opacity:0; }
+  .glow { position:absolute; left:50%; top:60px; width:20px; height:20px; border-radius:50%; background:radial-gradient(#fff,var(--gold) 40%,transparent 70%); transform:translate(-50%,-50%) scale(0); opacity:0; }
+  .gbox.open .glow { animation:burst .9s ease-out forwards; }
+  @keyframes burst { 30% { opacity:1; } to { transform:translate(-50%,-50%) scale(26); opacity:0; } }
+  .tap { margin-top:34px; font-weight:300; color:var(--dim); font-size:1.05rem; }
+
+  .card { position:relative; width:min(360px,100%); margin:0 auto; border-radius:26px; padding:38px 28px 32px; text-align:center; color:#fff; overflow:hidden;
+          box-shadow:0 30px 70px rgba(0,0,0,.55); transform-style:preserve-3d; transition:transform .12s ease-out; animation:rise .9s cubic-bezier(.2,1.3,.4,1); }
+  @keyframes rise { from { transform:translateY(120px) scale(.4) rotate(-10deg); opacity:0; } }
+  .card::before { content:""; position:absolute; inset:10px; border:1px solid rgba(255,255,255,.45); border-radius:19px; pointer-events:none; }
+  .card::after { content:""; position:absolute; inset:0; pointer-events:none; mix-blend-mode:overlay;
+                 background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.75),transparent 55%); }
+  .card .big { font-size:3.6rem; filter:drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
+  .card .occ { font-family:"Syne",sans-serif; font-weight:800; font-size:1.25rem; margin-top:4px; text-shadow:0 2px 10px rgba(0,0,0,.25); }
+  .card .to { font-family:"Great Vibes",cursive; font-size:3.7rem; line-height:1.1; margin:10px 0 14px; word-break:break-word; text-shadow:0 3px 14px rgba(0,0,0,.3); }
+  .card p { margin:0 auto 18px; max-width:30ch; font-size:1.08rem; line-height:1.5; white-space:pre-wrap; }
+  .card .from { font-weight:600; opacity:.95; }
+  .deco { position:absolute; inset:0; z-index:0; pointer-events:none; }
+  .deco span { position:absolute; opacity:.4; }
+  .card > div:not(.deco), .card > p { position:relative; z-index:1; }
+  .sub { color:var(--dim); font-size:.9rem; font-weight:300; margin:16px 0 8px; }
+  .sw.small { width:30px; height:30px; }
+  .filebtn { display:inline-block; padding:10px 16px; border:1px solid var(--edge); border-radius:14px; background:var(--glass); cursor:pointer; font-weight:600; margin-right:8px; }
+  .thumb { width:54px; height:54px; border-radius:10px; object-fit:cover; border:2px solid #fff; }
+  .create { width:100%; font-size:1.3rem; padding:16px; letter-spacing:.06em; }
+  #scene { position:fixed; inset:0; z-index:15; overflow-y:auto; overflow-x:hidden; animation:fadein .7s; }
+  @keyframes fadein { from { opacity:0; } }
+  #scene canvas { position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .sceneBar { position:sticky; top:0; z-index:3; display:flex; gap:10px; padding:14px 16px; }
+  .sceneGrid { position:relative; z-index:2; max-width:1100px; margin:0 auto; padding:6px 16px 80px; display:grid; grid-template-columns:1.1fr .9fr; gap:34px; align-items:start; }
+  @media (max-width:860px){ .sceneGrid { grid-template-columns:1fr; } }
+  .giftArea { text-align:center; }
+  .letter { border-radius:6px; padding:40px 36px 34px; box-shadow:0 30px 60px rgba(0,0,0,.5); transform-origin:top; animation:unfold 1.2s cubic-bezier(.2,.9,.3,1); }
+  @keyframes unfold { from { transform:perspective(900px) rotateX(-80deg) scale(.7); opacity:0; } }
+  .letter .lt { font-size:1rem; opacity:.7; margin-bottom:14px; }
+  .letter .hi { font-size:2rem; font-weight:600; margin-bottom:14px; }
+  .letter p, .letter .li { font-size:1.35rem; line-height:1.55; margin:0 0 14px; }
+  .letter .li { margin:0 0 4px 8px; }
+  .letter .sig { font-size:1.6rem; margin-top:10px; }
+  .letter .ps { margin-top:16px; font-size:1.2rem; opacity:.9; }
+  .w { display:inline-block; margin-right:.28em; opacity:0; animation:wd .6s forwards; }
+  @keyframes wd { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .lt-classic { background:#fffef9; color:#33302b; font-family:"Caveat",cursive; }
+  .lt-love { background:linear-gradient(#fff0f5,#ffd0e0); color:#7a1745; font-family:"Dancing Script",cursive; border:4px double #ff7aa8; }
+  .lt-parch { background:radial-gradient(#f6e4bc,#d6b273); color:#4a2f12; font-family:"Playfair Display",serif; font-style:italic; }
+  .lt-night { background:linear-gradient(160deg,#101640,#251c66); color:#ffe9a8; font-family:"Dancing Script",cursive; border:2px solid #ffd166; }
+  .lt-lined { background:repeating-linear-gradient(#fffef9 0 33px,#bcd6f5 33px 34px); color:#243a5e; font-family:"Caveat",cursive; border-left:6px solid #ff9aa8; }
+  .lt-lav { background:linear-gradient(160deg,#f1eaff,#d3bfff); color:#44267a; font-family:"Dancing Script",cursive; border:3px solid #b79cff; }
+  .treasure { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-top:26px; }
+  .tile { width:96px; padding:12px 6px; border-radius:18px; background:rgba(255,255,255,.14); border:1px solid var(--edge); backdrop-filter:blur(10px); opacity:0; animation:tp .8s cubic-bezier(.2,1.4,.4,1) forwards; }
+  .tile b { display:block; font-size:2.5rem; animation:bob 2.6s ease-in-out infinite; }
+  .tile span { font-size:.82rem; }
+  .polaroid { width:132px; background:#fff; padding:8px 8px 28px; border-radius:4px; box-shadow:0 12px 26px rgba(0,0,0,.5); opacity:0; animation:tp .9s cubic-bezier(.2,1.4,.4,1) forwards; }
+  .polaroid img { width:100%; height:116px; object-fit:cover; display:block; }
+  @keyframes tp { from { opacity:0; transform:translateY(-230px) scale(.2) rotate(-25deg); } to { opacity:1; transform:rotate(var(--rot,0deg)); } }
+  @keyframes bob { 50% { transform:translateY(-7px); } }
+  @keyframes shine { to { background-position:200% 0; } }
+  .hero { position:relative; z-index:2; text-align:center; padding:0 16px 20px; }
+  .hero small { display:block; font-family:"Syne",sans-serif; font-weight:800; font-size:clamp(1.1rem,3.2vw,1.7rem); color:#fff; text-shadow:0 0 18px var(--g); }
+  .hero .hn { color:#fff; font-size:clamp(3.4rem,11vw,7rem); line-height:1.1; word-break:break-word; text-shadow:0 0 6px #fff,0 0 20px var(--g),0 0 46px var(--g),0 0 90px var(--g); animation:neon 3s ease-in-out infinite; }
+  @keyframes neon { 50% { text-shadow:0 0 4px #fff,0 0 14px var(--g),0 0 30px var(--g),0 0 60px var(--g); } }
+  .hero, .sceneGrid { transition:opacity 1.2s; }
+  #scene.pre .hero, #scene.pre .sceneGrid { opacity:0; }
+  #count { position:fixed; inset:0; z-index:4; display:grid; place-items:center; pointer-events:none; font-family:"Syne",sans-serif; font-weight:800; font-size:clamp(7rem,28vw,16rem); color:#fff; text-shadow:0 0 50px var(--pink),0 0 100px var(--gold); }
+  .cn { animation:cn .85s ease-out forwards; }
+  @keyframes cn { from { transform:scale(2.6); opacity:0; } 25% { opacity:1; } to { transform:scale(.7); opacity:0; } }
+  input[type=range] { padding:0; accent-color:var(--pink); }
+  #qrBox { background:#fff; padding:14px; border-radius:16px; display:inline-block; margin-top:12px; }
+  #qrBox:empty { display:none; }
+  #gate { position:fixed; inset:0; z-index:40; display:grid; place-items:center; text-align:center; padding:20px; }
+  #gate h2 { display:block; font-size:clamp(2rem,7vw,3.4rem); margin:0 0 18px; }
+  .share header, .share main, .share #back { display:none; }
+  .gbox.open.bump { animation:bump .4s; }
+  @keyframes bump { 40% { transform:scale(1.13) rotate(3deg); } }
+  .actions { display:flex; gap:10px; justify-content:center; margin-top:26px; flex-wrap:wrap; }
+  #fx { position:fixed; inset:0; pointer-events:none; z-index:20; }
+  [hidden] { display:none !important; }
+  @media (prefers-reduced-motion:reduce){ .gbox,.blob,.card{ animation:none; } .gbox.open .glid{ transition:none; } }
+  @media print {
+    body { background:#fff; } #stars,.blob,header,.panel,.actions,#fx { display:none; }
+    main { display:block; padding:0; } .stage { position:static; }
+    .card { -webkit-print-color-adjust:exact; print-color-adjust:exact; box-shadow:none; animation:none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<header>
+  <h1>Gift Maker</h1>
+  <p>Add the people you love. Wrap something made just for them.</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2><i>1</i> Add your favourite people</h2>
+    <form class="row" onsubmit="return false">
+      <input id="nameIn" placeholder="Type a name, e.g. Mom" maxlength="30" aria-label="Name">
+      <button class="primary" id="addBtn" type="submit">Add</button>
+    </form>
+    <div class="wrapx" id="people" style="margin-top:12px"></div>
+    <p class="hint" id="peopleHint"></p>
+
+    <h2><i>2</i> Pick an occasion</h2>
+    <div class="wrapx" id="occ"></div>
+
+    <h2><i>3</i> Choose your gift, colour and what's inside</h2>
+    <div class="wrapx" id="emojis"></div>
+    <div class="wrapx" id="themes" style="margin-top:12px"></div>
+
+    <p class="sub">Ribbon colour</p><div class="wrapx" id="ribbons"></div>
+    <p class="sub">Put inside the gift box (pick as many as you like)</p><div class="wrapx" id="items"></div>
+    <p class="sub">Add your own photos (up to 4)</p>
+    <label class="filebtn">📷 Choose photos<input type="file" id="photoIn" accept="image/*" multiple hidden></label><button id="clearPh" type="button">Clear</button>
+    <div class="wrapx" id="thumbs" style="margin-top:10px"></div>
+
+    <h2><i>4</i> Style your card and letter</h2>
+    <p class="sub" style="margin-top:0">Name lettering</p><div class="wrapx" id="fonts"></div>
+    <p class="sub">Card decoration</p><div class="wrapx" id="decos"></div>
+    <p class="sub">Letter style</p><div class="wrapx" id="letters"></div>
+    <p class="sub">How the letter begins</p><div class="wrapx" id="greets"></div>
+    <p class="sub">Background scene</p><div class="wrapx" id="scenes"></div>
+    <p class="sub">Firework colours</p><div class="wrapx" id="fwpals"></div>
+    <p class="sub">Your own song (optional)</p>
+    <label class="filebtn">🎵 Choose a song file<input type="file" id="songIn" accept="audio/*" hidden></label>
+    <input id="songUrl" placeholder="…or paste a direct song link (https://…mp3)" style="margin-top:8px" aria-label="Song link">
+    <p class="hint" id="songInfo">No song chosen, so the built-in music-box tune will play.</p>
+    <div id="songCtl" hidden>
+      <p class="sub">Part starts at <b id="stL">0:00</b></p><input type="range" id="stR" min="0" max="100" value="0" aria-label="Start">
+      <p class="sub">Part ends at <b id="enL">0:30</b></p><input type="range" id="enR" min="1" max="100" value="30" aria-label="End">
+      <div class="row" style="margin-top:10px"><button id="pvSong" type="button">▶ Preview this part</button><button id="rmSong" type="button">Remove song</button></div>
+    </div>
+
+    <h2><i>5</i> Write your letter</h2>
+    <textarea id="msg" maxlength="200" placeholder="Your message..."></textarea>
+    <div class="row" style="margin:8px 0 14px"><button id="suggest" type="button">Suggest a message</button></div>
+    <p class="sub">Things I love about you (one per line, optional)</p>
+    <textarea id="loves" maxlength="400" placeholder="Your smile&#10;The way you laugh&#10;How kind you are"></textarea>
+    <p class="sub">P.S. (optional)</p><input id="ps" maxlength="100" placeholder="P.S. I can't wait to see you!">
+    <p class="sub">From</p><input id="fromIn" placeholder="From (your name)" maxlength="30" aria-label="From">
+
+    <h2><i>6</i> Create</h2>
+    <button class="primary create" id="create" type="button">✨ CREATE ✨</button>
+    <h2 style="margin-top:28px"><i>📱</i> Share only the gift</h2>
+    <input id="baseUrl" placeholder="Link of this page online, e.g. https://yourname.github.io/gift_maker.html" aria-label="Page link">
+    <div class="row" style="margin-top:8px"><button id="mkQr" type="button">Make QR code</button><button id="copyLink" type="button">Copy link</button></div>
+    <div id="qrBox"></div><p class="hint" id="qrNote"></p>
+    <p id="createMsg" role="alert" style="color:#ffc861;font-weight:600;margin:10px 0 0"></p>
+    <p class="hint">Opens your surprise page: fireworks, your letter and a gift box full of surprises.</p>
+  </section>
+
+  <section class="stage">
+    <div id="giftWrap">
+      <button class="gift" id="gift" aria-label="Open your gift">
+        <div class="gbox" id="gbox">
+          <div class="gbody" id="gbody"></div>
+          <div class="glid" id="glid"><span id="bow">🎁</span></div>
+          <div class="glow"></div>
+        </div>
+        <div class="tap" id="tapText"></div>
+      </button>
+    </div>
+    <div id="cardWrap" hidden>
+      <div class="card" id="card"></div>
+      <div class="actions">
+        <button id="again" type="button">Wrap it again</button>
+        <button class="primary" id="print" type="button">Print or save as PDF</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="gate" hidden><div><h2 id="gateT">You have a gift 🎁</h2><button class="primary create" id="gateBtn" type="button" style="max-width:340px">Open your gift</button></div></div>
+<div id="scene" hidden>
+  <canvas id="amb"></canvas><canvas id="fw"></canvas>
+  <div class="sceneBar"><button id="back" type="button">← Back to edit</button><button id="replay" type="button">↻ Replay</button><button id="fin" type="button">🎆 Grand finale</button><button id="snd" type="button">🔊 Sound on</button><span class="hint" style="align-self:center;margin:0">Click anywhere in the sky to launch fireworks ✨</span></div>
+  <div id="count"></div>
+  <div class="hero" id="hero"></div>
+  <div class="sceneGrid">
+    <div class="letter" id="letter"></div>
+    <div class="giftArea">
+      <button class="gift" id="sgift" aria-label="Open the gift box">
+        <div class="gbox" id="sgbox"><div class="gbody" id="sgbody"></div><div class="glid" id="sglid"><span id="sbow">🎁</span></div><div class="glow"></div></div>
+        <div class="tap" id="stap">Tap the gift box to open it</div>
+      </button>
+      <div class="treasure" id="treasure"></div>
+    </div>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const OCC = {
+  "New Year":   { emoji:"🎆", title:"Happy New Year 2027", msgs:[
+    "Wishing you a year full of joy, health and big wins, {name}!",
+    "New year, new adventures. I'm so glad you're in mine, {name}.",
+    "May 2027 be your best year yet, {name}!" ] },
+  "Birthday":   { emoji:"🎂", title:"Happy Birthday", msgs:[
+    "Hope your day is as awesome as you are, {name}!",
+    "Another year older, another year more wonderful, {name}.",
+    "Cake, smiles and every wish coming true today, {name}." ] },
+  "Friendship": { emoji:"🤝", title:"Thank You For Being You", msgs:[
+    "Thank you for always being there, {name}. You mean the world to me.",
+    "Life is better with you in it, {name}.",
+    "You're the kind of friend everyone wishes for, {name}." ] },
+  "Love":       { emoji:"💖", title:"With All My Love", msgs:[
+    "You make every day brighter, {name}.",
+    "Thank you for being my favourite person, {name}.",
+    "Forever grateful for you, {name}." ] },
+  "Festival":   { emoji:"🪔", title:"Happy Festival", msgs:[
+    "May your home be filled with light, laughter and sweets, {name}!",
+    "Sending you warm wishes and lots of happiness, {name}.",
+    "Celebrate big and smile bigger, {name}!" ] },
+  "Anniversary":{ emoji:"💍", title:"Happy Anniversary", msgs:[
+    "Every year with you is my favourite chapter, {name}.",
+    "Here's to us, {name}, and all the years still to come.",
+    "Thank you for loving me the way you do, {name}." ] },
+  "Thank You":  { emoji:"🙏", title:"Thank You", msgs:[
+    "Thank you for everything you do, {name}. It never goes unnoticed.",
+    "I'm so grateful for you, {name}.",
+    "A big thank you from the bottom of my heart, {name}." ] },
+  "Congrats":   { emoji:"🏆", title:"Congratulations", msgs:[
+    "You did it, {name}! So proud of you.",
+    "Hard work pays off. Congratulations, {name}!",
+    "Celebrating you today and always, {name}." ] },
+  "Graduation": { emoji:"🎓", title:"Happy Graduation", msgs:[
+    "The future is yours, {name}. Go get it!",
+    "Congratulations on graduating, {name}. What a journey!",
+    "So proud of everything you've achieved, {name}." ] },
+  "Get Well":   { emoji:"🌷", title:"Get Well Soon", msgs:[
+    "Sending you healing thoughts and warm hugs, {name}.",
+    "Rest up and feel better soon, {name}.",
+    "Thinking of you, {name}. Get well soon!" ] },
+  "Christmas":  { emoji:"🎄", title:"Merry Christmas", msgs:[
+    "Wishing you a cozy, joyful Christmas, {name}!",
+    "Merry Christmas, {name}. May your days be merry and bright.",
+    "Warm wishes and lots of cheer for you, {name}!" ] },
+  "Eid":        { emoji:"🌙", title:"Eid Mubarak", msgs:[
+    "Eid Mubarak, {name}! May your day be blessed and joyful.",
+    "Wishing you and your family peace and happiness, {name}.",
+    "May this Eid bring you closer to everything you hope for, {name}." ] }
+};
+const GIFTS = ["🎁","🧸","🌹","🍫","🎈","⭐","🎀","🍰","💐","🌸","🍭","🎧","📚","💎","🧁","🦋","💜","🕯️","☕","🎂"];
+const THEMES = [["#ff4f9a","#ff9a4c"],["#7d5fff","#18c8ff"],["#12c8b8","#3b82f6"],["#ffb347","#ff4f6d"],["#5b2bd9","#c13cff"],
+  ["#a78bfa","#e9b8ff"],["#f472b6","#fda4cf"],["#34d399","#a3e635"],["#38bdf8","#a5b4fc"],["#fb923c","#fde047"],
+  ["#be123c","#fb7185"],["#1e1b4b","#6d28d9"],["#d4a017","#f5d77a"],["#fda4af","#fdba74"]];
+const THEME_NAMES = ["Sunset Rose","Electric","Lagoon","Mango","Violet","Lavender","Bubblegum","Mint Lime","Sky","Sunshine","Cherry","Midnight","Gold","Peach"];
+const RIBBONS = [["Gold","#e0a63a","#ffe08a"],["Silver","#aab2c0","#f1f5f9"],["White","#e5e7eb","#ffffff"],["Red","#c81e4a","#ff6b8b"],["Lavender","#8b6fe0","#cdb8ff"]];
+const FONTS = [
+  { n:"Script", css:'"Great Vibes",cursive', size:"3.7rem" }, { n:"Dancing", css:'"Dancing Script",cursive', size:"3rem" },
+  { n:"Elegant", css:'"Playfair Display",serif', size:"2.5rem", st:"italic" }, { n:"Fun", css:'"Pacifico",cursive', size:"2.3rem" },
+  { n:"Handwritten", css:'"Caveat",cursive', size:"3.3rem" }, { n:"Bold", css:'"Syne",sans-serif', size:"2.4rem" }];
+const DECOS = [{ n:"None" }, { n:"Hearts", set:["💗","💖","💕"] }, { n:"Stars", set:["⭐","✨","🌟"] }, { n:"Flowers", set:["🌸","🌼","🌷"] },
+  { n:"Party", set:["🎉","🎈","🎊"] }, { n:"Snow", set:["❄️","✨","⛄"] }, { n:"Butterflies", set:["🦋","✨","🌸"] }];
+const ITEMS = [["🍫","Chocolates"],["🧸","Teddy bear"],["🌹","Roses"],["💐","Bouquet"],["💍","Ring"],["🧁","Cupcakes"],["🎂","Cake"],["🎈","Balloons"],["💌","Love note"],["📸","Memories"],["🍭","Candy"],["🧴","Perfume"],["💎","Jewel"],["🎧","Headphones"],["📚","Book"],["🕯️","Candle"],["👗","Dress"],["🍓","Strawberries"],["🎶","Playlist"],["☕","Hot cocoa"]];
+const LETTERS = [["classic","Classic paper"],["love","Love letter"],["parch","Old parchment"],["night","Midnight gold"],["lined","Notebook"],["lav","Lavender"]];
+const GREETS = ["Dear {n},","My dearest {n},","Hey beautiful {n},","To my favourite person, {n},"];
+const SCENES = [
+  { n:"Fireworks Night", bg:"linear-gradient(#050316,#1a0b3d 60%,#3b1060)", amb:["✨","⭐"], v:.2, fx:1.3, n2:30 },
+  { n:"Cherry Blossoms", bg:"linear-gradient(#2a0f2e,#7b2f6b 55%,#f3a6c8)", amb:["🌸","🌺","🌸"], v:1.2, fx:.6 },
+  { n:"Snowy Night", bg:"linear-gradient(#06142e,#16346b 60%,#8fb7e8)", amb:["❄️","✨","❅"], v:1, fx:.6 },
+  { n:"Floating Lanterns", bg:"linear-gradient(#0a0618,#3a1349 55%,#c2570c)", amb:["🏮","🪔","✨"], v:.8, up:1, fx:.8 },
+  { n:"Hearts Rain", bg:"linear-gradient(#2b0a24,#a1175f 60%,#ff7aa8)", amb:["💖","💗","💕"], v:1.4, fx:.6 },
+  { n:"Sunset Beach", bg:"linear-gradient(#1b1245,#c0396b 45%,#ffb36b 70%,#0e5a7a 70.1%,#0b3a55)", amb:["✨","🕊️"], v:.3, up:1, fx:.7, n2:18 },
+  { n:"Enchanted Garden", bg:"linear-gradient(#071a17,#0f5a46 60%,#7bd88f)", amb:["🦋","🌼","✨"], v:.6, up:1, fx:.6 }];
+const FWPAL = [["Rainbow",["#ff4f9a","#ffc861","#12c8b8","#7d5fff","#18c8ff","#ff7a3c"]],["Gold",["#ffd166","#ffe9a8","#ffb347","#fff3c4"]],["Pink & Purple",["#ff4f9a","#ff9ad5","#b36bff","#e0b3ff"]]];
+const opts = (id, arr, isSel, lab, set) => { const w = $(id); w.innerHTML = "";
+  arr.forEach((x, i) => { const b = mk("button", isSel(i) ? "sel" : "", lab(x)); b.onclick = () => set(i); w.append(b); }); };
+const state = { people:[], sel:null, occ:"New Year", gift:"🎁", theme:0, ribbon:0, font:0, deco:0, letter:0, greet:0, scene:0, fwpal:0, items:["🍫","🧸","🌹"], photos:[] };
+const $ = id => document.getElementById(id);
+const grad = c => `linear-gradient(135deg, ${c[0]}, ${c[1]})`;
+
+try { state.people = JSON.parse(localStorage.getItem("gift_people") || "[]"); } catch (e) {}
+const save = () => { try { localStorage.setItem("gift_people", JSON.stringify(state.people)); } catch (e) {} };
+
+function mk(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+
+function render() {
+  const p = $("people"); p.innerHTML = "";
+  state.people.forEach(n => {
+    const c = mk("div", "chip" + (n === state.sel ? " sel" : "")); c.tabIndex = 0;
+    const x = mk("button", "x", "×"); x.setAttribute("aria-label", "Remove " + n);
+    x.onclick = e => { e.stopPropagation(); state.people = state.people.filter(q => q !== n); if (state.sel === n) state.sel = state.people[0] || null; save(); refresh(); };
+    c.onclick = () => { state.sel = n; suggest(); refresh(); };
+    c.onkeydown = e => { if (e.key === "Enter") c.click(); };
+    c.append(mk("span", "", n), x); p.append(c);
+  });
+  $("peopleHint").textContent = state.people.length ? "Click a name to make a gift for them." : "No names yet. Add someone above.";
+
+  const o = $("occ"); o.innerHTML = "";
+  Object.keys(OCC).forEach(k => {
+    const b = mk("button", k === state.occ ? "sel" : "", OCC[k].emoji + " " + k);
+    b.onclick = () => { state.occ = k; state.gift = OCC[k].emoji; suggest(); refresh(); };
+    o.append(b);
+  });
+  const g = $("emojis"); g.innerHTML = "";
+  [...new Set([...GIFTS, OCC[state.occ].emoji])].forEach(e => {
+    const b = mk("button", "emo" + (e === state.gift ? " sel" : ""), e); b.setAttribute("aria-label", "Gift " + e);
+    b.onclick = () => { state.gift = e; refresh(); }; g.append(b);
+  });
+  const t = $("themes"); t.innerHTML = "";
+  THEMES.forEach((c, i) => {
+    const b = mk("button", "sw" + (i === state.theme ? " sel" : "")); b.style.background = grad(c); b.setAttribute("aria-label", THEME_NAMES[i]); b.title = THEME_NAMES[i];
+    b.onclick = () => { state.theme = i; refresh(); }; t.append(b);
+  });
+  const r = $("ribbons"); r.innerHTML = "";
+  RIBBONS.forEach((c, i) => {
+    const b = mk("button", "sw small" + (i === state.ribbon ? " sel" : "")); b.style.background = `linear-gradient(135deg, ${c[1]}, ${c[2]})`;
+    b.title = c[0]; b.setAttribute("aria-label", c[0] + " ribbon"); b.onclick = () => { state.ribbon = i; refresh(); }; r.append(b);
+  });
+  const f = $("fonts"); f.innerHTML = "";
+  FONTS.forEach((ft, i) => {
+    const b = mk("button", i === state.font ? "sel" : "", ft.n); b.style.fontFamily = ft.css; if (ft.st) b.style.fontStyle = ft.st;
+    b.onclick = () => { state.font = i; refresh(); }; f.append(b);
+  });
+  const d = $("decos"); d.innerHTML = "";
+  DECOS.forEach((dc, i) => {
+    const b = mk("button", i === state.deco ? "sel" : "", (dc.set ? dc.set[0] + " " : "") + dc.n);
+    b.onclick = () => { state.deco = i; refresh(); }; d.append(b);
+  });
+  opts("items", ITEMS, i => state.items.includes(ITEMS[i][0]), x => x[0] + " " + x[1], i => { const e = ITEMS[i][0];
+    state.items = state.items.includes(e) ? state.items.filter(q => q !== e) : [...state.items, e]; refresh(); });
+  opts("letters", LETTERS, i => i === state.letter, x => x[1], i => { state.letter = i; refresh(); });
+  opts("greets", GREETS, i => i === state.greet, x => x.replace("{n}", "name"), i => { state.greet = i; refresh(); });
+  opts("scenes", SCENES, i => i === state.scene, x => x.n, i => { state.scene = i; refresh(); });
+  opts("fwpals", FWPAL, i => i === state.fwpal, x => x[0], i => { state.fwpal = i; refresh(); });
+  const th = $("thumbs"); th.innerHTML = "";
+  state.photos.forEach(src => { const im = mk("img", "thumb"); im.src = src; im.alt = "Your photo"; th.append(im); });
+}
+function suggest() {
+  const l = OCC[state.occ].msgs;
+  $("msg").value = l[Math.floor(Math.random() * l.length)].replace("{name}", state.sel || "friend");
+}
+function refresh() {
+  render();
+  const g = grad(THEMES[state.theme]);
+  $("gbody").style.background = g; $("glid").style.background = g;
+  $("bow").textContent = state.gift;
+  const rb = RIBBONS[state.ribbon]; $("gbox").style.setProperty("--r1", rb[1]); $("gbox").style.setProperty("--r2", rb[2]);
+  $("tapText").textContent = state.sel ? "Tap to open the gift for " + state.sel : "Add a name, then tap the gift";
+  $("gbox").classList.remove("open"); $("cardWrap").hidden = true; $("giftWrap").hidden = false;
+}
+function openGift() {
+  if (!state.sel) { $("nameIn").focus(); $("tapText").textContent = "Add and pick a name first"; return; }
+  $("gbox").classList.add("open");
+  setTimeout(() => {
+    const card = $("card"); card.innerHTML = ""; card.style.background = grad(THEMES[state.theme]);
+    const ft = FONTS[state.font], to = mk("div", "to", state.sel);
+    to.style.fontFamily = ft.css; to.style.fontSize = ft.size; to.style.fontStyle = ft.st || "normal"; to.style.fontWeight = ft.st ? 600 : 400;
+    const dc = DECOS[state.deco];
+    if (dc.set) { const layer = mk("div", "deco");
+      for (let i = 0; i < 16; i++) { const e = mk("span", "", dc.set[i % dc.set.length]);
+        e.style.cssText = `left:${Math.random() * 90}%;top:${Math.random() * 90}%;font-size:${14 + Math.random() * 20}px;transform:rotate(${Math.random() * 60 - 30}deg)`; layer.append(e); }
+      card.append(layer); }
+    card.append(mk("div", "big", state.gift), mk("div", "occ", OCC[state.occ].title), to);
+    if ($("msg").value) card.append(mk("p", "", $("msg").value));
+    if ($("fromIn").value) card.append(mk("div", "from", "With love, " + $("fromIn").value));
+    $("giftWrap").hidden = true; $("cardWrap").hidden = false; boom();
+  }, 650);
+}
+
+// 3D tilt + holographic shine on the card
+const card = $("card");
+card.onmousemove = e => {
+  const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  card.style.transform = `rotateY(${(x - .5) * 22}deg) rotateX(${(.5 - y) * 22}deg)`;
+  card.style.setProperty("--mx", x * 100 + "%"); card.style.setProperty("--my", y * 100 + "%");
+};
+card.onmouseleave = () => { card.style.transform = ""; };
+
+// Starfield
+const sc = $("stars"), sx = sc.getContext("2d"); let stars = [];
+function sizeStars() { sc.width = innerWidth; sc.height = innerHeight;
+  stars = Array.from({ length: 120 }, () => ({ x: Math.random() * sc.width, y: Math.random() * sc.height, r: Math.random() * 1.4 + .3, p: Math.random() * 6 })); }
+sizeStars(); addEventListener("resize", sizeStars);
+(function twinkle(t) {
+  sx.clearRect(0, 0, sc.width, sc.height);
+  stars.forEach(s => { sx.globalAlpha = .35 + .65 * Math.abs(Math.sin(t / 1100 + s.p)); sx.fillStyle = "#fff"; sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 7); sx.fill(); });
+  requestAnimationFrame(twinkle);
+})(0);
+
+// Confetti burst from both sides
+function boom() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("fx"), ctx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#ff4f9a", "#ffc861", "#12c8b8", "#7d5fff", "#18c8ff", "#fff"];
+  const ps = Array.from({ length: 220 }, (_, i) => { const left = i % 2;
+    return { x: left ? 0 : cv.width, y: cv.height * .8, vx: (left ? 1 : -1) * (Math.random() * 14 + 4), vy: -(Math.random() * 20 + 8),
+             s: Math.random() * 9 + 4, c: cols[Math.floor(Math.random() * cols.length)], r: Math.random() * 6, round: Math.random() < .3 }; });
+  let f = 0;
+  (function tick() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .42; p.vx *= .99; p.r += .22;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.s / 2, 0, 7); ctx.fill(); } else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
+    if (++f < 170) requestAnimationFrame(tick); else ctx.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+
+function addName() {
+  const n = $("nameIn").value.trim(); if (!n) return;
+  if (!state.people.includes(n)) state.people.push(n);
+  state.sel = n; $("nameIn").value = ""; save(); suggest(); refresh();
+}
+$("addBtn").onclick = addName;
+$("nameIn").onkeydown = e => { if (e.key === "Enter") addName(); };
+$("suggest").onclick = () => { suggest(); refresh(); };
+$("gift").onclick = openGift;
+$("again").onclick = refresh;
+$("print").onclick = () => window.print();
+$("msg").oninput = () => { $("cardWrap").hidden = true; $("giftWrap").hidden = false; $("gbox").classList.remove("open"); };
+
+// ===== Sound (made with the browser, no files needed) =====
+const sa = new Audio(), song = { start:0, end:30, dur:0 }; let songSrc = "", shared = false;
+let AC = null, soundOn = true, musicTimer = 0, lastBoom = 0, runId = 0;
+const MEL = [523.25,659.25,783.99,659.25,880,783.99,659.25,587.33,523.25,659.25,783.99,1046.5,783.99,659.25,587.33,523.25];
+function ctxA() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume(); return AC; }
+function tone(f, t, d, type, v) { const a = ctxA(); if (!a || !soundOn) return; const o = a.createOscillator(), g = a.createGain(); o.type = type || "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(v || .08, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t + d);
+  o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + d + .05); }
+function boomSnd() { const a = ctxA(); if (!a || !soundOn) return; const n = a.sampleRate * .5, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const src = a.createBufferSource(); src.buffer = buf; const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 700;
+  const g = a.createGain(); g.gain.value = .3; src.connect(f); f.connect(g); g.connect(a.destination); src.start(); }
+function stopMusic() { clearInterval(musicTimer); sa.pause(); }
+function startMusic() { stopMusic(); if (!soundOn) return;
+  if (songSrc) { const go = () => { sa.currentTime = song.start; sa.play().catch(() => {}); }; sa.readyState >= 1 ? go() : sa.addEventListener("loadedmetadata", go, { once: true }); return; }
+  let i = 0;
+  musicTimer = setInterval(() => { tone(MEL[i % MEL.length], 0, 1.4, "triangle", .05); if (i % 4 === 0) tone(MEL[i % MEL.length] / 2, 0, 1.8, "sine", .04); i++; }, 420); }
+
+// ===== Surprise page =====
+let sceneOn = false, raf = 0, rockets = [], sparks = [], amb = [];
+const fwc = $("fw"), fwx = fwc.getContext("2d"), ac = $("amb"), ax = ac.getContext("2d");
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function sizeScene() { fwc.width = ac.width = innerWidth; fwc.height = ac.height = innerHeight; }
+function launch(x, ty) { const pal = FWPAL[state.fwpal][1];
+  rockets.push({ x: x ?? Math.random() * fwc.width * .8 + fwc.width * .1, y: fwc.height, vy: -(Math.random() * 4 + 10) * (fwc.height / 800), ty: ty ?? Math.random() * fwc.height * .4 + 40, c: pick(pal) }); }
+function burst(x, y, c) { if (performance.now() - lastBoom > 140) { lastBoom = performance.now(); boomSnd(); } const pal = FWPAL[state.fwpal][1], heart = Math.random() < .3, n = heart ? 70 : 90, big = Math.random() * 2 + 3;
+  for (let i = 0; i < n; i++) { let vx, vy;
+    if (heart) { const t = i / n * 6.283; vx = 16 * Math.pow(Math.sin(t), 3) / 4.2; vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 4.2; }
+    else { const a = Math.random() * 6.283, sp = Math.random() * big + 1; vx = Math.cos(a) * sp; vy = Math.sin(a) * sp; }
+    sparks.push({ x, y, vx, vy, l: 70 + Math.random() * 30, h: heart, c: Math.random() < .2 ? "#fff" : (heart ? c : pick(pal)) }); } }
+function sceneLoop() {
+  if (!sceneOn) return;
+  const S = SCENES[state.scene];
+  fwx.globalCompositeOperation = "destination-out"; fwx.fillStyle = "rgba(0,0,0,.2)"; fwx.fillRect(0, 0, fwc.width, fwc.height);
+  fwx.globalCompositeOperation = "lighter";
+  if (Math.random() < .03 * S.fx + .004) launch();
+  rockets = rockets.filter(r => { r.y += r.vy; r.vy *= .985; fwx.fillStyle = "#fff"; fwx.fillRect(r.x, r.y, 2.5, 8);
+    if (r.y <= r.ty || r.vy > -2) { burst(r.x, r.y, r.c); return false; } return true; });
+  sparks = sparks.filter(q => { q.x += q.vx; q.y += q.vy; q.vx *= .985; q.vy = q.vy * .985 + .045; q.l--;
+    fwx.globalAlpha = Math.max(q.l / 60, 0); fwx.fillStyle = q.c; fwx.beginPath(); fwx.arc(q.x, q.y, q.h ? 2.4 : 1.8, 0, 7); fwx.fill(); return q.l > 0; });
+  fwx.globalAlpha = 1;
+  ax.clearRect(0, 0, ac.width, ac.height); ax.globalAlpha = .85;
+  amb.forEach(a => { a.y += S.up ? -a.v : a.v; a.x += Math.sin((a.y + a.ph) / 40) * .6;
+    if (a.y > ac.height + 30) a.y = -30; if (a.y < -30) a.y = ac.height + 30;
+    ax.font = a.s + "px serif"; ax.fillText(a.e, a.x, a.y); });
+  raf = requestAnimationFrame(sceneLoop);
+}
+function buildLetter() {
+  const L = $("letter"), o = OCC[state.occ]; L.className = "letter lt-" + LETTERS[state.letter][0]; L.innerHTML = "";
+  const bl = [["lt", o.emoji + " " + o.title], ["hi", GREETS[state.greet].replace("{n}", state.sel)]];
+  $("msg").value.split("\n").filter(Boolean).forEach(t => bl.push(["p", t]));
+  const loves = $("loves").value.split("\n").map(t => t.trim()).filter(Boolean);
+  if (loves.length) { bl.push(["p", "Things I love about you:"]); loves.forEach(t => bl.push(["li", "💗 " + t])); }
+  bl.push(["sig", "With love,"]); if ($("fromIn").value.trim()) bl.push(["sig", $("fromIn").value.trim()]);
+  if ($("ps").value.trim()) bl.push(["ps", "P.S. " + $("ps").value.trim()]);
+  const total = bl.reduce((n, b) => n + b[1].split(/\s+/).length, 0), step = Math.min(.09, 7 / total); let k = 0;
+  bl.forEach(([c, t]) => { const e = mk(c === "p" ? "p" : "div", c === "p" ? "" : c === "li" ? "li" : c);
+    t.split(/\s+/).forEach(w => { const sp = mk("span", "w", w); sp.style.animationDelay = (1 + k++ * step) + "s"; e.append(sp); }); L.append(e); });
+}
+function resetBox() {
+  const g = grad(THEMES[state.theme]), rb = RIBBONS[state.ribbon];
+  $("sgbody").style.background = g; $("sglid").style.background = g; $("sbow").textContent = state.gift;
+  $("sgbox").style.setProperty("--r1", rb[1]); $("sgbox").style.setProperty("--r2", rb[2]);
+  $("sgbox").classList.remove("open"); $("treasure").innerHTML = ""; shown = 0; busy = false;
+  queue = [...state.items.map(e => ["i", e]), ...state.photos.map(src => ["p", src])];
+  $("stap").textContent = "Tap the gift box to open it";
+}
+let queue = [], shown = 0, busy = false;
+function releaseOne() {
+  if (shown >= queue.length) return;
+  const [k, v] = queue[shown++], t = $("treasure"), bx = $("sgbox"); let d;
+  if (k === "i") { const it = ITEMS.find(x => x[0] === v); d = mk("div", "tile"); d.append(mk("b", "", it[0]), mk("span", "", it[1])); d.style.setProperty("--rot", (Math.random() * 14 - 7) + "deg"); }
+  else { d = mk("div", "polaroid"); const im = mk("img"); im.src = v; im.alt = "A memory"; d.append(im); d.style.setProperty("--rot", (Math.random() * 12 - 6) + "deg"); }
+  t.append(d); bx.classList.remove("bump"); void bx.offsetWidth; bx.classList.add("bump");
+  setTimeout(() => d.scrollIntoView({ behavior:"smooth", block:"nearest" }), 100);
+  tone(MEL[(shown * 2) % MEL.length] * 2, 0, .6, "triangle", .1); launch(); launch();
+  if (shown < queue.length) $("stap").textContent = "Tap for the next surprise (" + shown + " of " + queue.length + ")";
+  else { $("stap").textContent = "That's everything. With all my love 💖"; boom(); for (let i = 0; i < 10; i++) setTimeout(() => launch(), i * 150); }
+}
+function openSceneBox() {
+  const bx = $("sgbox");
+  if (!bx.classList.contains("open")) { bx.classList.add("open"); busy = true; $("stap").textContent = queue.length ? "Opening…" : "The box is empty";
+    setTimeout(() => { busy = false; releaseOne(); }, 650); return; }
+  if (!busy) releaseOne();
+}
+function createScene() {
+  if ($("nameIn").value.trim()) addName();   // a name typed but not added yet still counts
+  if (!state.sel) { $("createMsg").textContent = "Please add a name in step 1 (type it and press Add), then press CREATE."; return; }
+  $("createMsg").textContent = "";
+  const S = SCENES[state.scene], sc = $("scene");
+  sc.style.background = S.bg; sc.hidden = false; sc.scrollTop = 0; document.body.style.overflow = "hidden";
+  sizeScene(); rockets = []; sparks = [];
+  amb = Array.from({ length: S.n2 || 36 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, s: 14 + Math.random() * 18, v: S.v * (.5 + Math.random()), ph: Math.random() * 99, e: pick(S.amb) }));
+  const run = ++runId, H = $("hero"), ft = FONTS[state.font], nm = mk("div", "hn", state.sel);
+  H.innerHTML = ""; H.style.setProperty("--g", THEMES[state.theme][0]); nm.style.fontFamily = ft.css; nm.style.fontStyle = ft.st || "normal"; nm.style.fontWeight = ft.st ? 600 : 400;
+  H.append(mk("small", "", OCC[state.occ].emoji + " " + OCC[state.occ].title), nm);
+  $("letter").innerHTML = ""; resetBox(); sc.classList.add("pre");
+  sceneOn = true; cancelAnimationFrame(raf); sceneLoop(); startMusic();
+  ["3", "2", "1", "🎉"].forEach((t, i) => setTimeout(() => { if (run !== runId) return; $("count").innerHTML = '<span class="cn">' + t + "</span>"; tone(i < 3 ? 440 + i * 110 : 988, 0, .45, "triangle", .1); }, i * 850));
+  setTimeout(() => { if (run !== runId || !sceneOn) return; $("count").innerHTML = ""; sc.classList.remove("pre"); buildLetter();
+    for (let i = 0; i < 8; i++) setTimeout(() => launch(), i * 220); boom(); }, 3400);
+}
+function closeScene() { if (shared) return; sceneOn = false; runId++; stopMusic(); $("count").innerHTML = ""; cancelAnimationFrame(raf); $("scene").hidden = true; document.body.style.overflow = ""; }
+$("snd").onclick = () => { soundOn = !soundOn; $("snd").textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off"; soundOn ? startMusic() : stopMusic(); };
+$("fin").onclick = () => { for (let i = 0; i < 18; i++) setTimeout(() => launch(), i * 130); boom(); [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .12, .9, "triangle", .09)); };
+$("scene").addEventListener("click", e => { if (!sceneOn || e.target.closest("button,.letter")) return; launch(e.clientX, e.clientY); });
+$("scene").addEventListener("pointermove", e => { if (!sceneOn) return; const pal = FWPAL[state.fwpal][1];
+  for (let i = 0; i < 2; i++) sparks.push({ x: e.clientX, y: e.clientY, vx: Math.random() - .5, vy: Math.random() - .5, l: 28, h: 0, c: pick(pal) }); });
+$("create").onclick = createScene; $("replay").onclick = createScene; $("back").onclick = closeScene; $("sgift").onclick = openSceneBox;
+addEventListener("keydown", e => { if (e.key === "Escape" && sceneOn) closeScene(); });
+addEventListener("resize", () => { if (sceneOn) sizeScene(); });
+$("photoIn").onchange = e => { [...e.target.files].slice(0, 4 - state.photos.length).forEach(f => { const r = new FileReader(); r.onload = () => { state.photos.push(r.result); render(); }; r.readAsDataURL(f); }); e.target.value = ""; };
+$("clearPh").onclick = () => { state.photos = []; render(); };
+
+// ===== Your own song =====
+const fmt = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+function syncSong() { $("stL").textContent = fmt(song.start); $("enL").textContent = fmt(song.end); $("stR").value = song.start; $("enR").value = song.end; }
+function loadSong(src, name, range) {
+  songSrc = src; sa.src = src; $("songInfo").textContent = "Loading the song…";
+  sa.onloadedmetadata = () => { song.dur = Math.floor(sa.duration) || 0; $("stR").max = $("enR").max = song.dur;
+    song.start = range ? Math.min(range[0] | 0, song.dur - 1) : 0; song.end = range ? Math.min(range[1] | 0, song.dur) : Math.min(30, song.dur); if (song.end <= song.start) song.end = song.dur;
+    syncSong(); $("songCtl").hidden = false; $("songInfo").textContent = (name || "Song") + " (" + fmt(song.dur) + "). Slide to choose the part you want."; };
+  sa.onerror = () => { songSrc = ""; $("songCtl").hidden = true; $("songInfo").textContent = "That song couldn't be loaded. Try another file or link."; };
+}
+sa.ontimeupdate = () => { if (songSrc && !sa.paused && sa.currentTime >= song.end) sa.currentTime = song.start; };
+$("songIn").onchange = e => { const f = e.target.files[0]; if (f) { $("songUrl").value = ""; loadSong(URL.createObjectURL(f), f.name); } e.target.value = ""; };
+$("songUrl").onchange = e => { const v = e.target.value.trim(); if (/^https?:\/\//.test(v)) loadSong(v, "Your song"); };
+$("stR").oninput = e => { song.start = +e.target.value; if (song.start >= song.end - 1) song.end = Math.min(song.dur, song.start + 1); syncSong(); };
+$("enR").oninput = e => { song.end = +e.target.value; if (song.end <= song.start + 1) song.start = Math.max(0, song.end - 1); syncSong(); };
+$("pvSong").onclick = () => { if (!sa.paused) { sa.pause(); $("pvSong").textContent = "▶ Preview this part"; } else { sa.currentTime = song.start; sa.play(); $("pvSong").textContent = "⏸ Stop preview"; } };
+$("rmSong").onclick = () => { songSrc = ""; sa.pause(); sa.removeAttribute("src"); $("songCtl").hidden = true; $("songUrl").value = ""; $("songInfo").textContent = "No song chosen, so the built-in music-box tune will play."; };
+
+// ===== Share only the gift (link + QR code) =====
+const b64e = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
+let shareLink = "";
+function makeLink() {
+  if ($("nameIn").value.trim()) addName();
+  if (!state.sel) { $("qrNote").textContent = "Add a name in step 1 first."; return ""; }
+  let base = $("baseUrl").value.trim() || (/^https?:/.test(location.href) ? location.href.split("#")[0] : "");
+  if (!base) { $("qrNote").textContent = "To open the gift on another phone, put this page online (for example GitHub Pages or Netlify Drop) and paste its link in the box above. A page saved only on your computer can't be opened by other phones."; return ""; }
+  const d = { n: state.sel, o: Object.keys(OCC).indexOf(state.occ), g: state.gift, t: state.theme, r: state.ribbon, f: state.font, d: state.deco, l: state.letter, h: state.greet, s: state.scene, p: state.fwpal,
+    i: state.items.map(e => ITEMS.findIndex(x => x[0] === e)).filter(i => i >= 0), m: $("msg").value, v: $("loves").value, q: $("ps").value, x: $("fromIn").value, u: $("songUrl").value.trim(), a: song.start, b: song.end };
+  return shareLink = base + "#g=" + b64e(d);
+}
+$("mkQr").onclick = () => {
+  const link = makeLink(), box = $("qrBox"); box.innerHTML = ""; if (!link) return;
+  if (typeof QRCode === "undefined") { $("qrNote").textContent = "The QR maker couldn't load. Check your internet and refresh."; return; }
+  try { new QRCode(box, { text: link, width: 230, height: 230, correctLevel: QRCode.CorrectLevel.L }); } catch (e) { box.innerHTML = ""; $("qrNote").textContent = "The letter is too long for a QR code. Shorten it a little, or use Copy link."; return; }
+  $("qrNote").textContent = (link.length > 1100 ? "This code is dense, so hold the phone steady. " : "") + "Scan with a phone camera. It opens only the gift: letter, fireworks and gift box. Photos and song files stay on this computer. Paste a song link above to share music too.";
+};
+$("copyLink").onclick = async () => { const link = makeLink(); if (!link) return; try { await navigator.clipboard.writeText(link); $("qrNote").textContent = "Link copied!"; } catch (e) { $("qrNote").textContent = link; } };
+function startShare(d) {
+  shared = true; document.body.classList.add("share");
+  state.sel = d.n; state.occ = Object.keys(OCC)[d.o] || "New Year"; state.gift = d.g || "🎁"; state.theme = d.t | 0; state.ribbon = d.r | 0; state.font = d.f | 0; state.deco = d.d | 0;
+  state.letter = d.l | 0; state.greet = d.h | 0; state.scene = d.s | 0; state.fwpal = d.p | 0; state.items = (d.i || []).map(i => ITEMS[i] && ITEMS[i][0]).filter(Boolean); state.photos = [];
+  $("msg").value = d.m || ""; $("loves").value = d.v || ""; $("ps").value = d.q || ""; $("fromIn").value = d.x || "";
+  if (/^https?:\/\//.test(d.u || "")) loadSong(d.u, "Song", [d.a, d.b]);
+  $("gateT").textContent = d.x ? d.x + " made you a gift 🎁" : "Someone made you a gift 🎁"; $("gate").hidden = false;
+  $("gateBtn").onclick = () => { $("gate").hidden = true; createScene(); };
+}
+
+state.sel = state.people[0] || null; suggest(); refresh();
+if (location.hash.startsWith("#g=")) { try { startShare(b64d(location.hash.slice(3))); } catch (e) {} }
+</script>
+</body>
+</html>
